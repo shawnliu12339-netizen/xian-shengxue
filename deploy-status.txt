@@ -1,0 +1,7 @@
+job=failure
+setup=failure
+setup_conclusion=failure
+upload=skipped
+deploy=skipped
+page_url=
+sha=ec8e866e4c9ff0b780517eb4914efb4cc470dc90
