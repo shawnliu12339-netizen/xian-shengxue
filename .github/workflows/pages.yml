@@ -40,11 +40,29 @@ jobs:
             fi
           fi
 
+      - name: Enable GitHub Pages
+        id: enable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          gh api -X POST "repos/${{ github.repository }}/pages" -f build_type=workflow > /tmp/pages-enable.json 2> /tmp/pages-enable.err
+          code=$?
+          {
+            echo "enable_exit=$code"
+            head -c 800 /tmp/pages-enable.json 2>/dev/null
+            echo
+            head -c 800 /tmp/pages-enable.err 2>/dev/null
+            echo
+          } > /tmp/enable-log.txt
+          if [ $code -ne 0 ] && grep -q "409" /tmp/pages-enable.err; then
+            code=0
+          fi
+          exit $code
+
       - name: Setup Pages
         id: setup
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         id: upload
@@ -59,14 +77,17 @@ jobs:
       - name: Report deploy status
         if: always()
         run: |
-          printf 'job=%s\nsetup=%s\nsetup_conclusion=%s\nupload=%s\ndeploy=%s\npage_url=%s\nsha=%s\n' \
-            "${{ job.status }}" \
-            "${{ steps.setup.outcome }}" \
-            "${{ steps.setup.conclusion }}" \
-            "${{ steps.upload.outcome }}" \
-            "${{ steps.deployment.outcome }}" \
-            "${{ steps.deployment.outputs.page_url }}" \
-            "${{ github.sha }}" > deploy-status.txt
+          {
+            printf 'job=%s\nsetup=%s\nupload=%s\ndeploy=%s\npage_url=%s\nsha=%s\n' \
+              "${{ job.status }}" \
+              "${{ steps.setup.outcome }}" \
+              "${{ steps.upload.outcome }}" \
+              "${{ steps.deployment.outcome }}" \
+              "${{ steps.deployment.outputs.page_url }}" \
+              "${{ github.sha }}"
+            echo '--- enable log ---'
+            cat /tmp/enable-log.txt 2>/dev/null || true
+          } > deploy-status.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main || true
