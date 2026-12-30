@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>西安中考志愿填报智能推荐</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="xian-highschool.css?v=20261230-apple4">
+</head>
+<body>
+  <main class="app">
+    <section class="tool">
+      <div class="title-block">
+        <p>西安市城六区</p>
+        <h1>西安中考志愿填报智能推荐</h1>
+        <span>输入 2026 年中考总分（满分 640），按 2026 城六区统招实际线（125 校计划已入库）推荐冲、稳、保；综合参考线以 2026 为主、2025 为辅（2024 仅作历史参考）</span>
+        <a class="audit-entry" href="xian-highschool-audit.html">查看高中推荐校验台（审计页）→</a>
+      </div>
+
+      <div class="setup-card">
+        <form id="scoreForm" class="score-form">
+          <div class="score-intro">
+            <strong>输入分数</strong>
+            <span>2026 中考满分 640，支持一位小数</span>
+          </div>
+          <label>2026 中考总分
+            <input id="scoreInput" type="number" step="0.1" inputmode="decimal" max="640" value="560.0" placeholder="请输入总分">
+          </label>
+          <button type="submit">重新计算</button>
+        </form>
+
+        <div class="weight-panel">
+          <div class="weight-head">
+            <div>
+              <strong>综合参考线权重</strong>
+              <span>默认 2026 占 70%、2025 占 30%（2026 为主、2025 为辅）；「历史参考模式」与 2026预测模式的历史参考线用它加权</span>
+            </div>
+            <div class="weight-readout" id="weightReadout"></div>
+          </div>
+          <input id="weightInput" type="range" min="50" max="90" step="1" value="70">
+          <div class="weight-scale">
+            <span>2025 更高（2026 占 50%）</span>
+            <span>2026 更高（2026 占 90%）</span>
+          </div>
+        </div>
+
+        <div class="mode-panel">
+          <label>推荐模式
+            <select id="modeInput">
+              <option value="actual2026" selected>2026实际线模式</option>
+              <option value="prediction">2026预测模式</option>
+              <option value="history">历史参考模式</option>
+            </select>
+          </label>
+          <label>范围口径
+            <select id="scopeInput">
+              <option value="included">仅推荐池</option>
+              <option value="extended">含外围招生学校</option>
+              <option value="all">全部预测表学校</option>
+            </select>
+          </label>
+          <label>2026最低控制线
+            <input id="controlLineInput" type="number" step="0.1" inputmode="decimal" max="640" placeholder="手动输入">
+          </label>
+        </div>
+
+        <div class="region-panel">
+          <div class="region-head">
+            <strong>区域选择</strong>
+            <span>至少选择一个区域，可全选</span>
+          </div>
+          <div class="region-filter" id="regionFilter"></div>
+        </div>
+      </div>
+
+      <div class="context-strip" id="contextStrip"></div>
+
+      <div class="data-version" id="dataVersion" aria-live="polite"></div>
+      <div class="recommend-grid" id="recommendGrid"></div>
+    </section>
+
+    <section class="analysis-panel">
+      <div class="section-head">
+        <h2>模型诊断</h2>
+        <span>看这套推荐为什么这样算，也看它哪里可能不稳</span>
+      </div>
+      <div class="diagnostic-grid" id="diagnosticGrid"></div>
+    </section>
+
+    <section class="analysis-panel">
+      <div class="section-head">
+        <h2>筛选口径</h2>
+        <span>这一页会明确告诉你哪些学校被留、哪些学校被排除</span>
+      </div>
+      <div class="diagnostic-grid" id="summaryGrid"></div>
+      <div class="excluded-box">
+        <strong>人工排除学校</strong>
+        <div class="excluded-pills" id="excludedPills"></div>
+      </div>
+    </section>
+
+    <section class="all-schools">
+      <div class="section-head">
+        <h2>学校校验结果</h2>
+        <span id="schoolCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>学校</th>
+              <th>状态</th>
+              <th>原因</th>
+              <th>匹配名</th>
+              <th>2026实际线</th>
+              <th>2025折算线</th>
+              <th>2024折算线</th>
+              <th>2026预测线</th>
+              <th>综合参考线</th>
+              <th>2026分差</th>
+            </tr>
+          </thead>
+          <tbody id="schoolRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="history-panel">
+      <div class="section-head">
+        <h2>验证记录</h2>
+        <span>本地保存，适合长期回测和后续复盘</span>
+      </div>
+      <div class="history-actions">
+        <button type="button" id="saveCaseBtn">保存本次验证</button>
+        <button type="button" id="clearHistoryBtn" class="ghost">清空记录</button>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>分数</th>
+              <th>权重</th>
+              <th>冲</th>
+              <th>稳</th>
+              <th>保</th>
+            </tr>
+          </thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="xian-highschool-data.js?v=20261230-2026actual"></script>
+  <script src="xian-highschool.js?v=20261230-w2026"></script>
+</body>
+</html>

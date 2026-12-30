@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>志愿领航 · 高考志愿智能推荐</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=20261230-hig3">
+</head>
+<body>
+  <main class="page">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">2026 高考志愿辅助决策 · 三源交叉验证数据</p>
+        <h1>让每一分落在更适合你的选择上</h1>
+        <p class="intro-lead">综合位次、专业兴趣、城市偏好与就业方向，生成可解释的冲、稳、保方案。</p>
+      </div>
+      <div class="score-visual" aria-hidden="true">
+        <div class="score-tile"><span>预估分数</span><strong id="visualScore">690</strong></div>
+        <div class="score-tile"><span>全省位次</span><strong id="visualRank">850</strong></div>
+      </div>
+    </section>
+
+    <section class="form-panel panel" aria-label="考生信息与报考偏好">
+      <form id="studentForm" class="form-layout">
+        <section class="form-group form-group-info">
+          <div class="section-heading">
+            <div class="heading-main">
+              <h2>考生信息</h2>
+              <p>位次比裸分更有参考价值</p>
+            </div>
+            <button class="icon-button" id="resetButton" type="button" title="重新填写" aria-label="重新填写">↺</button>
+          </div>
+          <div class="field-row">
+            <label>高考省份
+              <select id="province">
+                <option>北京</option><option>天津</option><option>河北</option><option>山西</option><option>内蒙古</option>
+                <option>辽宁</option><option>吉林</option><option>黑龙江</option><option>上海</option><option>江苏</option>
+                <option>浙江</option><option>安徽</option><option>福建</option><option>江西</option><option>山东</option>
+                <option>河南</option><option>湖北</option><option>湖南</option><option>广东</option><option>广西</option>
+                <option>海南</option><option>重庆</option><option>四川</option><option>贵州</option><option>云南</option>
+                <option>西藏</option><option>陕西</option><option>甘肃</option><option>青海</option><option>宁夏</option>
+                <option>新疆</option><option>香港</option><option>澳门</option><option>台湾</option><option>其他</option>
+              </select>
+            </label>
+            <label>选科类别
+              <select id="subject">
+                <option value="physics">物理类 / 理科</option>
+                <option value="history">历史类 / 文科</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label>高考分数
+              <input id="score" type="number" min="0" max="750" value="690">
+            </label>
+            <label>全省位次
+              <input id="rank" type="number" min="1" value="850">
+            </label>
+          </div>
+          <div class="field-row">
+            <label>家庭情况
+              <select id="familySituation">
+                <option value="一般">一般家庭</option>
+                <option value="充足">经济条件充足</option>
+                <option value="压力">需要考虑学费与生活成本</option>
+                <option value="复杂">家庭情况较复杂</option>
+              </select>
+            </label>
+            <label>父亲职业
+              <select id="fatherJob">
+                <option value="未知">未填写</option>
+                <option value="公务员">公务员 / 事业单位</option>
+                <option value="教师">教师 / 教育行业</option>
+                <option value="医生">医生 / 医疗行业</option>
+                <option value="工程师">工程师 / 技术行业</option>
+                <option value="企业管理">企业管理 / 经营</option>
+                <option value="个体经营">个体经营 / 自由职业</option>
+                <option value="务农">务农 / 其他</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label>母亲职业
+              <select id="motherJob">
+                <option value="未知">未填写</option>
+                <option value="公务员">公务员 / 事业单位</option>
+                <option value="教师">教师 / 教育行业</option>
+                <option value="医生">医生 / 医疗行业</option>
+                <option value="工程师">工程师 / 技术行业</option>
+                <option value="企业管理">企业管理 / 经营</option>
+                <option value="个体经营">个体经营 / 自由职业</option>
+                <option value="务农">务农 / 其他</option>
+              </select>
+            </label>
+            <div class="form-note">
+              家庭信息只用于辅助判断城市成本、专业稳定性与培养路径，不会改变你的分数。
+            </div>
+          </div>
+        </section>
+
+        <section class="form-group form-group-interest">
+          <div class="section-heading">
+            <div class="heading-main">
+              <h2>兴趣与方向</h2>
+              <p>最多选择 3 个方向</p>
+            </div>
+          </div>
+          <div class="interest-grid" id="interestGrid" role="group" aria-label="兴趣与方向（最多选择 3 个）">
+            <button type="button" data-value="计算机" class="selected">计算机与人工智能</button>
+            <button type="button" data-value="电子信息">电子信息</button>
+            <button type="button" data-value="自动化">自动化 / 控制</button>
+            <button type="button" data-value="医学">临床医学</button>
+            <button type="button" data-value="药学">药学 / 制药</button>
+            <button type="button" data-value="护理">护理学</button>
+            <button type="button" data-value="金融">金融与经济</button>
+            <button type="button" data-value="会计">会计 / 审计</button>
+            <button type="button" data-value="统计">统计学 / 数据分析</button>
+            <button type="button" data-value="法学">法学</button>
+            <button type="button" data-value="汉语言">汉语言文学</button>
+            <button type="button" data-value="师范">师范教育</button>
+            <button type="button" data-value="机械">先进制造</button>
+            <button type="button" data-value="土木">土木工程</button>
+            <button type="button" data-value="材料">材料科学</button>
+            <button type="button" data-value="环境">环境工程</button>
+            <button type="button" data-value="新闻">新闻传播</button>
+            <button type="button" data-value="设计">设计学</button>
+            <button type="button" data-value="农学">农学</button>
+            <button type="button" data-value="不限">暂不确定</button>
+          </div>
+        </section>
+
+        <section class="form-group form-group-prefs">
+          <div class="section-heading">
+            <div class="heading-main">
+              <h2>报考偏好</h2>
+              <p>拖动滑块设置你的侧重点</p>
+            </div>
+          </div>
+          <div class="slider-field">
+            <div><label for="majorWeight">专业优先</label><strong id="majorWeightValue">70%</strong></div>
+            <input id="majorWeight" type="range" min="20" max="90" value="70">
+          </div>
+          <div class="slider-field">
+            <div><label for="cityWeight">城市优先</label><strong id="cityWeightValue">40%</strong></div>
+            <input id="cityWeight" type="range" min="0" max="90" value="40">
+          </div>
+          <label class="full-label">意向城市
+            <input id="city" type="text" list="cityList" value="全国不限" placeholder="输入城市名搜索">
+            <datalist id="cityList"></datalist>
+          </label>
+          <div class="check-row">
+            <label><input type="checkbox" id="acceptFar" checked> 接受异地求学</label>
+            <label><input type="checkbox" id="acceptAdjust"> 接受专业调剂</label>
+          </div>
+          <button class="primary-button" type="submit">生成我的志愿方案 <span aria-hidden="true">→</span></button>
+        </section>
+      </form>
+    </section>
+
+    <section class="results-panel panel" id="resultsPanel">
+      <div class="results-header">
+        <div>
+          <p class="eyebrow">智能匹配结果</p>
+          <h2><span id="resultCount">0</span> 个优先推荐方案</h2>
+          <p class="data-source" id="dataSourceLabel">示范数据 · 默认</p>
+        </div>
+        <button class="text-button" id="compareButton">查看收藏 <span id="savedCount">0</span></button>
+      </div>
+      <div class="summary-strip" id="summaryStrip"></div>
+      <div class="recommendations" id="recommendations"></div>
+    </section>
+
+    <section class="school-panel panel">
+      <div class="section-heading">
+        <div class="heading-main">
+          <h2>学校管理版</h2>
+          <p>适合高三年级、班主任和教务处试点</p>
+        </div>
+      </div>
+      <div class="school-grid">
+        <div class="school-card">
+          <h3>学校信息</h3>
+          <div class="field-row compact-row">
+            <label>学校名称
+              <input id="schoolName" type="text" value="示范中学">
+            </label>
+            <label>试点年级
+              <select id="schoolGrade">
+                <option>高三</option><option>高二</option><option>高一</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row compact-row">
+            <label>班级名称
+              <input id="schoolClass" type="text" value="高三(1)班">
+            </label>
+            <label>学科组
+              <select id="schoolTrack">
+                <option>物理类</option><option>历史类</option><option>综合</option>
+              </select>
+            </label>
+          </div>
+          <div class="school-actions">
+            <button class="secondary-button" type="button" id="loadSampleBatch">载入示例学生</button>
+            <button class="secondary-button" type="button" id="addCurrentStudent">加入当前学生</button>
+            <button class="secondary-button" type="button" id="exportCsv">导出 CSV</button>
+          </div>
+        </div>
+        <div class="school-card">
+          <h3>批量导入</h3>
+          <p class="card-note">格式：姓名,班级,分数,位次,省份,选科</p>
+          <textarea id="batchInput" rows="8" spellcheck="false" aria-label="批量导入文本"></textarea>
+          <div class="school-actions">
+            <button class="primary-button small" type="button" id="importBatch">解析并推荐</button>
+          </div>
+        </div>
+      </div>
+      <div class="school-summary" id="schoolSummary"></div>
+      <div class="batch-table-wrap">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>班级</th>
+              <th>分数 / 位次</th>
+              <th>推荐方向</th>
+              <th>冲稳保</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="savedDialog">
+    <div class="dialog-head"><h2>已收藏方案</h2><button class="icon-button" id="closeDialog" aria-label="关闭">×</button></div>
+    <div id="savedList"></div>
+  </dialog>
+
+  <footer>推荐结果基于 2026 年投档位次（三源交叉验证：开源投档线 × 教育部名单 × 高校官网统计表，已接入 6 省）或示范数据，每次展示匹配度最高的 10 个方案，仅供志愿填报参考；正式填报请以各省考试院公布的招生计划与投档数据为准。</footer>
+  <script src="app.js?v=20261230-hig2"></script>
+</body>
+</html>

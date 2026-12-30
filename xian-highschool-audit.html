@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>西安市城六区高中校验台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="xian-highschool-audit.css?v=20261230-2026actual">
+</head>
+<body>
+  <main class="audit-app">
+    <section class="hero">
+      <div class="hero-copy">
+        <p>西安市城六区</p>
+        <h1>高中推荐校验台</h1>
+        <span>把推荐逻辑拆开看：哪些学校被保留、哪些被排除、综合参考线怎么来的，一眼就能核。</span>
+        <a class="back-link" href="xian-highschool.html">← 返回西安中考志愿填报</a>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-card">
+          <strong>2026 总分口径</strong>
+          <span>640 分</span>
+        </div>
+        <div class="meta-card">
+          <strong>默认权重</strong>
+          <span>2026 70% / 2025 30%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel controls">
+      <form id="auditForm" class="control-row">
+        <label>2026 中考总分
+          <input id="scoreInput" type="number" step="0.1" inputmode="decimal" max="640" value="560.0" placeholder="请输入总分">
+        </label>
+        <label>学校检索
+          <input id="keywordInput" type="text" placeholder="输入学校名、区域名、别名关键词">
+        </label>
+        <label>保留状态
+          <select id="statusFilter">
+            <option value="all">全部</option>
+            <option value="included">仅保留</option>
+            <option value="excluded">仅排除</option>
+          </select>
+        </label>
+        <button type="submit">更新校验结果</button>
+      </form>
+
+      <div class="weight-box">
+        <div class="weight-title">
+          <strong>综合参考线权重</strong>
+          <span id="weightReadout"></span>
+        </div>
+        <input id="weightInput" type="range" min="50" max="90" step="1" value="70">
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>规则摘要</h2>
+        <span>先看这次校验用的硬规则</span>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <p class="rule-note">冲：-20 ≤ 分差 &lt; -10；稳：-10 ≤ 分差 ≤ 10；保：10 &lt; 分差 ≤ 30。分差 = 输入分 − 综合参考线。</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>冲稳保推荐</h2>
+        <span>基于当前权重和筛选规则实时刷新</span>
+      </div>
+      <div class="recommend-grid" id="recommendGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>人工排除学校</h2>
+        <span>这些学校属于单独招生单元，不参与城六区推荐</span>
+      </div>
+      <div class="pill-row" id="excludedPills"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <h2>学校校验明细</h2>
+        <span id="auditCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>学校</th>
+              <th>状态</th>
+              <th>原因</th>
+              <th>匹配名</th>
+              <th>2026实际线</th>
+              <th>2025折算线</th>
+              <th>2024折算线</th>
+              <th>综合参考线</th>
+              <th>与2026分差</th>
+            </tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="xian-highschool-data.js"></script>
+  <script src="xian-highschool-audit.js?v=20261230-2026actual"></script>
+</body>
+</html>
